@@ -1,0 +1,2803 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Tati’s Koch App</title>
+
+  <!-- PWA & iOS Safari Meta-Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tati’s Koch App">
+  <meta name="theme-color" content="#070708" id="themeColorMeta">
+  <meta name="description" content="Tati’s persönliche Rezeptsammlung, Einkaufsliste & Koch-Inspiration">
+
+  <!-- Dynamisches Apple Touch Icon (wird beim Theme-Wechsel aktualisiert) -->
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-dark.png">
+
+  <style>
+    :root {
+      --bg-base: #070708;
+      --bg-surface: rgba(16, 16, 19, 0.88);
+      --bg-surface-solid: #111216;
+      --bg-card: rgba(23, 24, 29, 0.84);
+      --bg-input: rgba(14, 15, 19, 0.92);
+      --bg-input-hover: rgba(24, 26, 33, 0.96);
+      --bg-dropdown: #14151a;
+      --bg-option-hover: rgba(216, 163, 62, 0.14);
+      --border-subtle: rgba(212, 168, 75, 0.16);
+      --border-input: rgba(246, 239, 224, 0.14);
+      --border-glow: rgba(218, 172, 74, 0.45);
+      --text-primary: #f6efe0;
+      --text-secondary: #cbb994;
+      --text-muted: #8c7d60;
+      --accent-amber: #d8a33e;
+      --accent-amber-soft: rgba(216, 163, 62, 0.16);
+      --accent-amber-text: #ecc26a;
+      --accent-lime: #84cc16;
+      --accent-lime-soft: rgba(132, 204, 22, 0.16);
+      --accent-lime-text: #a3e635;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --shadow-glass: 0 10px 34px rgba(0, 0, 0, 0.55);
+      --shadow-dropdown: 0 18px 44px rgba(0, 0, 0, 0.72);
+      --nav-height: 68px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 8px;
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f5f1e6;
+      --bg-surface: rgba(248, 244, 234, 0.90);
+      --bg-surface-solid: #faf7f0;
+      --bg-card: rgba(255, 252, 245, 0.94);
+      --bg-input: #f2ede0;
+      --bg-input-hover: #ebe4d2;
+      --bg-dropdown: #fcfaf4;
+      --bg-option-hover: rgba(184, 123, 24, 0.12);
+      --border-subtle: rgba(45, 36, 22, 0.12);
+      --border-input: rgba(28, 25, 21, 0.14);
+      --border-glow: rgba(168, 118, 28, 0.42);
+      --text-primary: #1c1915;
+      --text-secondary: #584c3a;
+      --text-muted: #7c6e58;
+      --accent-amber: #b87b18;
+      --accent-amber-soft: rgba(184, 123, 24, 0.14);
+      --accent-amber-text: #96610c;
+      --accent-lime: #5b930d;
+      --accent-lime-soft: rgba(91, 147, 13, 0.14);
+      --accent-lime-text: #447008;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --shadow-glass: 0 8px 26px rgba(35, 27, 15, 0.08);
+      --shadow-dropdown: 0 16px 38px rgba(28, 22, 12, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.45;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(216, 163, 62, 0.10), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(132, 204, 22, 0.06), transparent 40%);
+      background-attachment: fixed;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding-top: calc(var(--safe-top) + 10px);
+      padding-bottom: 10px;
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-input-hover);
+      border-color: var(--border-glow);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px max(16px, env(safe-area-inset-left)) calc(var(--nav-height) + var(--safe-bottom) + 28px) max(16px, env(safe-area-inset-right));
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Glass Panels */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-glass);
+      margin-bottom: 14px;
+    }
+
+    .glass-card.highlight {
+      border-color: var(--border-glow);
+      background: linear-gradient(160deg, var(--bg-card), rgba(216, 163, 62, 0.08));
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    /* Agentur-Style Inputs, Search & Custom Dropdowns */
+    .input-field {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-input);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .input-field:hover {
+      background: var(--bg-input-hover);
+      border-color: rgba(216, 163, 62, 0.3);
+    }
+
+    .input-field:focus {
+      background: var(--bg-input-hover);
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 3px var(--accent-amber-soft);
+    }
+
+    textarea.input-field {
+      min-height: 98px;
+      resize: vertical;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box-icon {
+      position: absolute;
+      left: 13px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box .input-field {
+      padding-left: 38px;
+      padding-right: 34px;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .search-clear-btn.visible {
+      display: flex;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber-text);
+    }
+
+    /* Native <select> als Fallback ausblenden wenn durch Custom Select ersetzt */
+    .native-select-hidden {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+    }
+
+    .agency-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .agency-select-trigger {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-input);
+      color: var(--text-primary);
+      font-size: 0.93rem;
+      font-weight: 600;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .agency-select-trigger:hover {
+      background: var(--bg-input-hover);
+      border-color: rgba(216, 163, 62, 0.34);
+    }
+
+    .agency-select.open .agency-select-trigger,
+    .agency-select-trigger:focus-visible {
+      outline: none;
+      background: var(--bg-input-hover);
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 3px var(--accent-amber-soft);
+    }
+
+    .agency-select-value {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .agency-select-chevron {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber-text);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      transition: transform 0.2s ease;
+    }
+
+    .agency-select.open .agency-select-chevron {
+      transform: rotate(180deg);
+    }
+
+    .agency-select-menu {
+      position: fixed;
+      z-index: 160;
+      background: var(--bg-dropdown);
+      border: 1px solid var(--border-glow);
+      border-radius: 15px;
+      padding: 6px;
+      box-shadow: var(--shadow-dropdown);
+      max-height: min(320px, 60vh);
+      overflow-y: auto;
+      display: none;
+      animation: menuPop 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .agency-select-menu.open {
+      display: block;
+    }
+
+    @keyframes menuPop {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .agency-select-option {
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 550;
+      font-family: inherit;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .agency-select-option:hover {
+      background: var(--bg-option-hover);
+      color: var(--accent-amber-text);
+    }
+
+    .agency-select-option.selected {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber-text);
+      font-weight: 700;
+    }
+
+    .agency-select-check {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      flex-shrink: 0;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .filter-bar {
+        grid-template-columns: 2fr 1fr 1fr;
+      }
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-input);
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 650;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: rgba(216, 163, 62, 0.35);
+      color: var(--text-primary);
+    }
+
+    .chip.active {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber-text);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      font-weight: 650;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+      min-height: 44px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-amber), #b87b18);
+      color: #12100c;
+      box-shadow: 0 4px 14px rgba(216, 163, 62, 0.28);
+    }
+
+    .btn-lime {
+      background: var(--accent-lime-soft);
+      border-color: rgba(132, 204, 22, 0.35);
+      color: var(--accent-lime-text);
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      border-color: var(--border-input);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-input-hover);
+      border-color: rgba(216, 163, 62, 0.3);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      min-height: 36px;
+      border-radius: 9px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Recipe Grid & Cards */
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .recipe-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .recipe-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .recipe-card:hover {
+      border-color: var(--border-glow);
+    }
+
+    .recipe-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .recipe-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .recipe-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .badge-amber {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber-text);
+      border-color: transparent;
+    }
+
+    .badge-lime {
+      background: var(--accent-lime-soft);
+      color: var(--accent-lime-text);
+      border-color: transparent;
+    }
+
+    .fav-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.35rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+      color: var(--text-muted);
+    }
+
+    .fav-btn.active {
+      color: var(--accent-amber);
+    }
+
+    .recipe-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Randomizer Dice Hero */
+    .dice-hero {
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .dice-emblem {
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      object-fit: cover;
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    .dice-big-btn {
+      width: 100%;
+      max-width: 340px;
+      margin: 16px auto 4px;
+      padding: 16px 24px;
+      font-size: 1.1rem;
+      border-radius: 16px;
+    }
+
+    .dice-filters {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    @media (min-width: 640px) {
+      .dice-filters {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* TOC / Inhaltsverzeichnis */
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .toc-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .toc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .toc-card:active {
+      transform: scale(0.98);
+    }
+
+    .toc-card:hover {
+      border-color: var(--border-glow);
+    }
+
+    .toc-count {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent-amber-text);
+      background: var(--accent-amber-soft);
+      min-width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Shopping List */
+    .shop-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .shop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .shop-item.checked {
+      opacity: 0.55;
+    }
+
+    .shop-item.checked .shop-name {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .shop-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .shop-checkbox {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--accent-lime);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #111;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .shop-item.checked .shop-checkbox {
+      background: var(--accent-lime);
+    }
+
+    .shop-source {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--bg-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-subtle);
+      padding-bottom: var(--safe-bottom);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    .nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      height: var(--nav-height);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.69rem;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      padding: 4px 2px;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .nav-item.active {
+      color: var(--accent-amber-text);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 6px;
+      right: calc(50% - 18px);
+      background: var(--accent-lime);
+      color: #111;
+      font-size: 0.65rem;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-subtle);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px calc(24px + var(--safe-bottom));
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 20px;
+        padding-bottom: 24px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .ingredient-list-view {
+      list-style: none;
+      margin: 10px 0 16px;
+    }
+
+    .ingredient-list-view li {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.94rem;
+    }
+
+    .steps-text {
+      white-space: pre-line;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: calc(var(--safe-top) + 66px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 400px);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--accent-amber);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      animation: toastIn 0.2s ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-secondary);
+    }
+
+    .portions-scaler {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-input);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-input);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img id="headerEmblemImg" class="brand-emblem" src="" alt="Tati’s Koch App Emblem">
+        <div>
+          <div class="brand-title">Tati’s Koch App</div>
+          <span class="brand-sub" id="offlineBadge">Offline-bereit & lokal gespeichert</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" title="Hell-/Dunkelmodus wechseln" aria-label="Theme wechseln">☀️</button>
+        <button class="icon-btn" id="backupModalBtn" title="Backup & Datenverwaltung">💾 Backup</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Benachrichtigungen -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Hauptbereich -->
+  <main class="main-container">
+
+    <!-- 1. ZUFALLSGENERATOR -->
+    <section id="view-random" class="view-section active">
+      <div class="glass-card highlight dice-hero">
+        <img id="randomEmblemImg" class="dice-emblem" src="" alt="Tati’s Koch App Wappen">
+        <h1 class="section-title">Was kochen wir heute?</h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">
+          Lass den Zufall entscheiden – passend zu Zeit und Appetit.
+        </p>
+
+        <div class="dice-filters">
+          <div>
+            <label class="form-label" for="randSource">Quelle</label>
+            <select id="randSource" data-custom-select>
+              <option value="all">Alle Rezepte</option>
+              <option value="mine">Nur Tati’s Gerichte</option>
+              <option value="chefkoch">Nur Chefkoch-Auswahl</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="randCategory">Kategorie / Rubrik</label>
+            <select id="randCategory" data-custom-select>
+              <option value="all">Alle Kategorien</option>
+              <option value="Schnell & unter der Woche">Schnell & unter der Woche</option>
+              <option value="Feierabend & Pfanne / Ofen / Airfryer">Pfanne / Ofen / Airfryer</option>
+              <option value="Mediterran & Leicht">Mediterran & Leicht</option>
+              <option value="Familie & Klassiker">Familie & Klassiker</option>
+              <option value="Vorratskammer / Reste verwerten">Vorratskammer & Reste</option>
+              <option value="Vegetarisch">Vegetarisch</option>
+              <option value="Dessert & Kuchen">Dessert & Kuchen</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="randMaxTime">Max. Zeit</label>
+            <select id="randMaxTime" data-custom-select>
+              <option value="999">Egal</option>
+              <option value="20">≤ 20 Min.</option>
+              <option value="35">≤ 35 Min.</option>
+              <option value="60">≤ 60 Min.</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary dice-big-btn" id="rollDiceBtn">
+          🎲 Gericht auswürfeln
+        </button>
+      </div>
+
+      <div id="randomResultContainer"></div>
+    </section>
+
+    <!-- 2. MEINE GERICHTE -->
+    <section id="view-mine" class="view-section">
+      <div class="section-header">
+        <h2 class="section-title">Meine Gerichte</h2>
+        <button class="btn btn-primary btn-sm" id="addNewRecipeBtn">+ Neues Gericht</button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-box">
+          <span class="search-box-icon" aria-hidden="true">🔍</span>
+          <input type="text" id="mineSearchInput" class="input-field" placeholder="Suche nach Gericht oder Zutat...">
+          <button type="button" class="search-clear-btn" id="mineSearchClear" aria-label="Suche leeren">✕</button>
+        </div>
+        <select id="mineCategoryFilter" data-custom-select>
+          <option value="all">Alle Kategorien</option>
+          <option value="Schnell & unter der Woche">Schnell & unter der Woche</option>
+          <option value="Feierabend & Pfanne / Ofen / Airfryer">Pfanne / Ofen / Airfryer</option>
+          <option value="Mediterran & Leicht">Mediterran & Leicht</option>
+          <option value="Familie & Klassiker">Familie & Klassiker</option>
+          <option value="Vorratskammer / Reste verwerten">Vorratskammer & Reste</option>
+          <option value="Vegetarisch">Vegetarisch</option>
+          <option value="Dessert & Kuchen">Dessert & Kuchen</option>
+        </select>
+        <select id="mineTimeFilter" data-custom-select>
+          <option value="999">Jede Zubereitungszeit</option>
+          <option value="20">≤ 20 Min.</option>
+          <option value="30">≤ 30 Min.</option>
+          <option value="45">≤ 45 Min.</option>
+        </select>
+      </div>
+
+      <div class="chip-row">
+        <button class="chip active" data-mine-quick="all">Alle</button>
+        <button class="chip" data-mine-quick="fav">⭐ Favoriten</button>
+        <button class="chip" data-mine-quick="fast">⚡ Unter 25 Min.</button>
+      </div>
+
+      <div class="recipe-grid" id="mineRecipeGrid"></div>
+    </section>
+
+    <!-- 3. INHALTSVERZEICHNIS -->
+    <section id="view-toc" class="view-section">
+      <div class="section-header">
+        <h2 class="section-title">Inhaltsverzeichnis</h2>
+        <span class="badge badge-amber" id="tocTotalCount">0 Rezepte gesamt</span>
+      </div>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 14px;">
+        Wähle eine Rubrik für den direkten Sprung in die passende Rezeptübersicht.
+      </p>
+      <div class="toc-grid" id="tocGrid"></div>
+    </section>
+
+    <!-- 4. EINKAUFSLISTE -->
+    <section id="view-shopping" class="view-section">
+      <div class="section-header">
+        <h2 class="section-title">Einkaufsliste</h2>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button class="btn btn-secondary btn-sm" id="copyShoppingBtn">📋 Kopieren</button>
+          <button class="btn btn-secondary btn-sm" id="toggleCheckedBtn">👁️ Erledigte</button>
+        </div>
+      </div>
+
+      <div class="glass-card" style="padding: 12px;">
+        <div class="shop-add-row" style="margin-bottom: 0;">
+          <input type="text" id="manualShopInput" class="input-field" placeholder="Zutat hinzufügen (z. B. 500 g Tomaten)...">
+          <button class="btn btn-primary" id="manualShopAddBtn">+</button>
+        </div>
+      </div>
+
+      <div id="shoppingListContainer"></div>
+
+      <div style="display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap;" id="shoppingFooterActions">
+        <button class="btn btn-secondary btn-sm" id="clearCheckedBtn">✓ Erledigte entfernen</button>
+        <button class="btn btn-danger btn-sm" id="clearAllShoppingBtn">🗑️ Liste komplett leeren</button>
+      </div>
+    </section>
+
+    <!-- 5. CHEFKOCH INSPIRATION -->
+    <section id="view-chefkoch" class="view-section">
+      <div class="section-header">
+        <h2 class="section-title">Beste Gerichte von Chefkoch</h2>
+        <a href="https://www.chefkoch.de/rs/s0/beliebte+rezepte/Rezepte.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+          🌐 Chefkoch.de öffnen
+        </a>
+      </div>
+
+      <div class="filter-bar" style="grid-template-columns: 2fr 1fr;">
+        <div class="search-box">
+          <span class="search-box-icon" aria-hidden="true">🔍</span>
+          <input type="text" id="ckSearchInput" class="input-field" placeholder="Chefkoch-Auswahl durchsuchen...">
+          <button type="button" class="search-clear-btn" id="ckSearchClear" aria-label="Suche leeren">✕</button>
+        </div>
+        <select id="ckCategoryFilter" data-custom-select>
+          <option value="all">Alle Rubriken</option>
+          <option value="Feierabend">Feierabend</option>
+          <option value="Pasta">Pasta</option>
+          <option value="Fleisch & Fisch">Fleisch & Fisch</option>
+          <option value="Vegetarisch">Vegetarisch</option>
+          <option value="Schnell">Schnell</option>
+          <option value="Dessert & Kuchen">Dessert & Kuchen</option>
+        </select>
+      </div>
+
+      <div class="recipe-grid" id="ckRecipeGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- Untere Navigationsleiste -->
+  <nav class="bottom-nav" aria-label="Hauptnavigation">
+    <div class="nav-inner">
+      <button class="nav-item active" data-target="view-random">
+        <span class="nav-icon">🎲</span>
+        <span>Zufall</span>
+      </button>
+      <button class="nav-item" data-target="view-mine">
+        <span class="nav-icon">📖</span>
+        <span>Gerichte</span>
+      </button>
+      <button class="nav-item" data-target="view-toc">
+        <span class="nav-icon">🗂️</span>
+        <span>Übersicht</span>
+      </button>
+      <button class="nav-item" data-target="view-shopping">
+        <span class="nav-icon">🛒</span>
+        <span>Einkauf</span>
+        <span class="nav-badge" id="navShopBadge" style="display:none;">0</span>
+      </button>
+      <button class="nav-item" data-target="view-chefkoch">
+        <span class="nav-icon">👨‍🍳</span>
+        <span>Chefkoch</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: Rezept Detailansicht -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 id="detailTitle" style="font-size: 1.25rem; font-weight: 750;">Rezepttitel</h3>
+          <div class="recipe-meta" id="detailMeta"></div>
+        </div>
+        <button class="icon-btn" id="closeDetailModalBtn" aria-label="Schließen">✕</button>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <div class="portions-scaler">
+          <span style="font-size: 0.85rem; color: var(--text-secondary);">Portionen:</span>
+          <button class="btn btn-secondary btn-sm" id="decPortionBtn">−</button>
+          <strong id="detailPortionsValue" style="min-width: 24px; text-align: center;">2</strong>
+          <button class="btn btn-secondary btn-sm" id="incPortionBtn">+</button>
+        </div>
+        <button class="btn btn-lime btn-sm" id="detailAddToShopBtn">🛒 Zutaten auf Einkaufsliste</button>
+      </div>
+
+      <h4 style="margin-top: 10px; font-size: 0.95rem; color: var(--accent-amber-text);">Zutaten</h4>
+      <ul class="ingredient-list-view" id="detailIngredientsList"></ul>
+
+      <h4 style="margin-bottom: 8px; font-size: 0.95rem; color: var(--accent-amber-text);">Zubereitung</h4>
+      <div class="steps-text" id="detailSteps"></div>
+
+      <div id="detailNotesWrap" style="margin-top: 14px; display: none;">
+        <h4 style="margin-bottom: 6px; font-size: 0.9rem; color: var(--accent-lime-text);">Tati’s Notizen & Tipps</h4>
+        <div class="steps-text" id="detailNotes" style="font-size: 0.88rem;"></div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;" id="detailFooterActions"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Gericht anlegen / bearbeiten -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="editorModalTitle" style="font-size: 1.2rem; font-weight: 750;">Neues Gericht anlegen</h3>
+        <button class="icon-btn" id="closeEditorModalBtn">✕</button>
+      </div>
+
+      <form id="recipeForm">
+        <input type="hidden" id="editRecipeId">
+
+        <div class="form-group">
+          <label class="form-label" for="editTitle">Titel des Gerichts *</label>
+          <input type="text" id="editTitle" class="input-field" required placeholder="z. B. Cremige Zitronen-Knoblauch-Pasta">
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editCategory">Kategorie / Rubrik</label>
+            <select id="editCategory" data-custom-select>
+              <option value="Schnell & unter der Woche">Schnell & unter der Woche</option>
+              <option value="Feierabend & Pfanne / Ofen / Airfryer">Feierabend & Pfanne / Ofen / Airfryer</option>
+              <option value="Mediterran & Leicht">Mediterran & Leicht</option>
+              <option value="Familie & Klassiker">Familie & Klassiker</option>
+              <option value="Vorratskammer / Reste verwerten">Vorratskammer / Reste verwerten</option>
+              <option value="Vegetarisch">Vegetarisch</option>
+              <option value="Dessert & Kuchen">Dessert & Kuchen</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editTime">Zubereitungszeit (Min.)</label>
+            <input type="number" id="editTime" class="input-field" min="1" max="600" value="25" required>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="editPortions">Portionen</label>
+            <input type="number" id="editPortions" class="input-field" min="1" max="30" value="2" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="editUrl">Optionaler Link / Quelle</label>
+            <input type="url" id="editUrl" class="input-field" placeholder="https://...">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="editIngredients">Zutaten (eine Zutat pro Zeile, z. B. „250 g Spaghetti“) *</label>
+          <textarea id="editIngredients" class="input-field" required placeholder="250 g Spaghetti&#10;2 Knoblauchzehen&#10;1 Bio-Zitrone&#10;50 g Parmesan&#10;2 EL Olivenöl"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="editSteps">Zubereitungsschritte *</label>
+          <textarea id="editSteps" class="input-field" required placeholder="1. Wasser aufsetzen und Pasta al dente kochen.&#10;2. Knoblauch in Olivenöl sanft anschwitzen..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="editNotes">Notizen / eigene Anpassungen</label>
+          <textarea id="editNotes" class="input-field" style="min-height: 64px;" placeholder="z. B. Schmeckt auch super mit angebratenen Garnelen oder Spinat."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 16px;">
+          <button type="submit" class="btn btn-primary btn-block">💾 Gericht speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Backup & Restore -->
+  <div class="modal-backdrop" id="backupModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 style="font-size: 1.2rem; font-weight: 750;">Datensicherung & App-Info</h3>
+        <button class="icon-btn" id="closeBackupModalBtn">✕</button>
+      </div>
+
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 14px;">
+        Alle deine Rezepte, Favoriten und deine Einkaufsliste liegen lokal auf diesem Gerät. Exportiere regelmäßig ein JSON-Backup für maximale Sicherheit.
+      </p>
+
+      <div style="display: grid; gap: 10px; margin-bottom: 18px;">
+        <button class="btn btn-primary btn-block" id="exportJsonBtn">⬇️ Backup als JSON herunterladen</button>
+        <label class="btn btn-secondary btn-block" style="cursor: pointer;">
+          ⬆️ JSON-Backup wiederherstellen
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;">
+        </label>
+      </div>
+
+      <div class="glass-card" style="font-size: 0.82rem; color: var(--text-secondary);">
+        <strong>App-Version:</strong> v1.2.0 (Agentur-Auswahlfelder & Theme-Sync)<br>
+        <strong>Speicherstatus:</strong> <span id="storageStatsText">Berechne...</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         1. KONSTANTEN, EMBLEME & STARTDATEN
+         ========================================================================= */
+      const STORAGE_KEY = 'tatis_koch_app_v1';
+      const APP_VERSION = '1.2.0';
+
+      const EMBLEM_DARK_URI = 'data:image/jpeg;base64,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';
+      const EMBLEM_LIGHT_URI = 'data:image/jpeg;base64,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';
+
+      const DEFAULT_MY_RECIPES = [
+        {
+          id: 'mine-1',
+          title: 'Cremige Zitronen-Knoblauch-Pasta mit Parmesan',
+          category: 'Schnell & unter der Woche',
+          time: 20,
+          portions: 2,
+          favorite: true,
+          url: '',
+          ingredients: [
+            '250 g Spaghetti oder Linguine',
+            '2 Knoblauchzehen',
+            '1 Bio-Zitrone (Abrieb & Saft)',
+            '60 g Parmesan frisch gerieben',
+            '100 ml Sahne oder Kochsahne',
+            '2 EL Olivenöl',
+            '1 Handvoll frisches Basilikum oder Petersilie',
+            'Salz & frisch gemahlener Pfeffer'
+          ],
+          steps: '1. Pasta in reichlich Salzwasser al dente kochen, dabei eine Tasse Nudelwasser auffangen.\n2. Knoblauch fein hacken und in Olivenöl bei mittlerer Hitze 1 Minute glasig dünsten.\n3. Zitronenabrieb, Zitronensaft und Sahne zugeben und kurz aufkochen lassen.\n4. Pasta direkt aus dem Topf in die Pfanne geben, Parmesan und etwas Nudelwasser unterheben, bis eine seidige Sauce entsteht.\n5. Mit Kräutern und schwarzem Pfeffer servieren.',
+          notes: 'Optional mit angebratenen Garnelen oder Babyspinat ergänzen.'
+        },
+        {
+          id: 'mine-2',
+          title: 'Knuspriger Airfryer-Lachs mit Kräuter-Kartoffeln',
+          category: 'Feierabend & Pfanne / Ofen / Airfryer',
+          time: 25,
+          portions: 2,
+          favorite: true,
+          url: '',
+          ingredients: [
+            '2 Lachsfilets (à ca. 150 g)',
+            '450 g Drillinge (kleine Kartoffeln)',
+            '2 EL Olivenöl',
+            '1 TL Paprikapulver edelsüß',
+            '1 TL getrocknete italienische Kräuter',
+            '1 EL Honig oder Ahornsirup',
+            '1 TL Senf mittelscharf',
+            'Salz & Pfeffer'
+          ],
+          steps: '1. Drillinge waschen, halbieren und mit 1,5 EL Olivenöl, Paprika, Kräutern und Salz mischen.\n2. Kartoffeln im Airfryer bei 190 °C ca. 12 Minuten vorgaren (zwischendurch schütteln).\n3. Lachs mit Honig, Senf, restlichem Öl, Salz und Pfeffer bestreichen.\n4. Lachs zu den Kartoffeln legen und weitere 8–10 Minuten bei 185 °C garen.',
+          notes: 'Passt perfekt zu einem schnellen Gurkensalat mit Dill.'
+        },
+        {
+          id: 'mine-3',
+          title: 'Mediterrane Gnocchi-Pfanne mit Cherrytomaten & Mozzarella',
+          category: 'Mediterran & Leicht',
+          time: 20,
+          portions: 2,
+          favorite: false,
+          url: '',
+          ingredients: [
+            '500 g frische Gnocchi (Kühlregal)',
+            '250 g Cherrytomaten',
+            '125 g Mini-Mozzarella-Kugeln',
+            '2 EL grünes Pesto',
+            '1 Schalotte',
+            '1 EL Olivenöl',
+            '1 Handvoll Rucola'
+          ],
+          steps: '1. Olivenöl in einer großen Pfanne erhitzen und die Gnocchi darin 6–8 Minuten goldbraun anbraten.\n2. Schalotte fein würfeln, Cherrytomaten halbieren und beides 3 Minuten mitbraten.\n3. Pfanne vom Herd nehmen, Pesto und halbierten Mini-Mozzarella untermischen.\n4. Mit frischem Rucola toppen und sofort servieren.',
+          notes: 'Eines der schnellsten Feierabendgerichte ohne Vorkochen!'
+        },
+        {
+          id: 'mine-4',
+          title: 'Saftige Hähnchen-Reis-Pfanne aus einem Topf',
+          category: 'Familie & Klassiker',
+          time: 35,
+          portions: 3,
+          favorite: true,
+          url: '',
+          ingredients: [
+            '350 g Hähnchenbrustfilet',
+            '200 g Langkorn- oder Basmatireis',
+            '1 rote Paprika',
+            '150 g Tiefkühl-Erbsen',
+            '1 Zwiebel',
+            '500 ml Gemüse- oder Hühnerbrühe',
+            '1 TL Currypulver',
+            '1 EL Rapsöl'
+          ],
+          steps: '1. Hähnchen in mundgerechte Stücke schneiden, würzen und in Öl scharf anbraten.\n2. Gehackte Zwiebel und gewürfelte Paprika zugeben und 3 Minuten mitdünsten.\n3. Rohen Reis und Currypulver einrühren, mit heißer Brühe ablöschen.\n4. Abgedeckt bei schwacher Hitze 15 Minuten köcheln lassen, 5 Minuten vor Ende die Erbsen unterheben.',
+          notes: 'Schmeckt am nächsten Tag aufgewärmt fast noch besser.'
+        },
+        {
+          id: 'mine-5',
+          title: 'Bunte Reste-Frittata aus dem Ofen',
+          category: 'Vorratskammer / Reste verwerten',
+          time: 25,
+          portions: 2,
+          favorite: false,
+          url: '',
+          ingredients: [
+            '5 Eier',
+            '80 ml Milch oder Sahne',
+            '200 g gemischtes Gemüse (z. B. Zucchini, Paprika, gekochte Kartoffeln)',
+            '60 g geriebener Käse (Gouda oder Bergkäse)',
+            '1 EL Olivenöl',
+            'Salz, Pfeffer, Muskat'
+          ],
+          steps: '1. Ofen auf 190 °C Ober-/Unterhitze vorheizen. Gemüse klein schneiden und in einer ofenfesten Pfanne kurz anbraten.\n2. Eier mit Milch, Salz, Pfeffer und Muskat verquirlen.\n3. Eiermasse über das Gemüse gießen, Käse darüber streuen und 15–18 Minuten im Ofen stocken lassen.',
+          notes: 'Ideal, um Gemüsereste und angebrochene Käsepackungen zu verwerten.'
+        }
+      ];
+
+      const CHEFKOCH_RECIPES = [
+        {
+          id: 'ck-1',
+          title: 'Spaghetti Carbonara (Original ohne Sahne)',
+          ckCategory: 'Pasta',
+          category: 'Schnell & unter der Woche',
+          time: 20,
+          portions: 2,
+          url: 'https://www.chefkoch.de/rs/s0/Spaghetti+Carbonara+Original/Rezepte.html',
+          ingredients: [
+            '250 g Spaghetti',
+            '120 g Guanciale oder Pancetta',
+            '3 Eigelb (plus 1 ganzes Ei)',
+            '60 g Pecorino Romano frisch gerieben',
+            'Frisch gemahlener schwarzer Pfeffer',
+            'Salz für das Nudelwasser'
+          ],
+          steps: '1. Spaghetti in Salzwasser al dente kochen.\n2. Speck würfeln und in einer Pfanne ohne zusätzliches Fett knusprig auslassen.\n3. Eier mit Pecorino und viel schwarzem Pfeffer cremig verquirlen.\n4. Heiße Pasta mit etwas Nudelwasser zum Speck geben, Pfanne vom Herd ziehen und die Ei-Käse-Mischung zügig unterheben, bis sie cremig bindet.',
+          notes: 'Chefkoch-Klassiker – Pfanne unbedingt vom Herd nehmen, damit das Ei nicht stockt.'
+        },
+        {
+          id: 'ck-2',
+          title: 'Käse-Lauch-Suppe mit Hackfleisch',
+          ckCategory: 'Fleisch & Fisch',
+          category: 'Familie & Klassiker',
+          time: 30,
+          portions: 4,
+          url: 'https://www.chefkoch.de/rs/s0/K%C3%A4se+Lauch+Suppe+mit+Hackfleisch/Rezepte.html',
+          ingredients: [
+            '500 g gemischtes Hackfleisch',
+            '3 Stangen Lauch (Porree)',
+            '200 g Schmelzkäse (Sahne)',
+            '200 g Kräuter-Schmelzkäse',
+            '750 ml Gemüsebrühe',
+            '1 Zwiebel',
+            '1 EL Öl, Salz, Pfeffer, Muskat'
+          ],
+          steps: '1. Hackfleisch mit gehackter Zwiebel krümelig anbraten und würzen.\n2. Lauch in feine Ringe schneiden, waschen und kurz mitdünsten.\n3. Mit Gemüsebrühe ablöschen und 10 Minuten köcheln lassen.\n4. Beide Schmelzkäsesorten einrühren, schmelzen lassen und mit Muskat abschmecken.',
+          notes: 'Eines der beliebtesten Party- & Familienrezepte auf Chefkoch.'
+        },
+        {
+          id: 'ck-3',
+          title: 'Ofen-Feta mit Tomaten, Oliven & Kräutern',
+          ckCategory: 'Vegetarisch',
+          category: 'Mediterran & Leicht',
+          time: 25,
+          portions: 2,
+          url: 'https://www.chefkoch.de/rs/s0/Ofen+Feta+mit+Tomaten/Rezepte.html',
+          ingredients: [
+            '200 g Feta-Käse',
+            '250 g Cocktailtomaten',
+            '1 rote Zwiebel',
+            '10 schwarze Oliven',
+            '2 EL Olivenöl',
+            '1 TL Oregano getrocknet',
+            '1 Baguette zum Servieren'
+          ],
+          steps: '1. Feta in eine kleine Auflaufform legen.\n2. Halbierte Tomaten, Zwiebelspalten und Oliven darum verteilen.\n3. Mit Olivenöl beträufeln, mit Oregano und Pfeffer würzen.\n4. Bei 200 °C ca. 20 Minuten backen und mit warmem Baguette servieren.',
+          notes: 'Wenig Aufwand, voller mediterraner Geschmack.'
+        },
+        {
+          id: 'ck-4',
+          title: 'Schnelle Schupfnudel-Sauerkraut-Pfanne',
+          ckCategory: 'Feierabend',
+          category: 'Feierabend & Pfanne / Ofen / Airfryer',
+          time: 20,
+          portions: 2,
+          url: 'https://www.chefkoch.de/rs/s0/Schupfnudel+Sauerkraut+Pfanne/Rezepte.html',
+          ingredients: [
+            '500 g Schupfnudeln (Kühlregal)',
+            '300 g Sauerkraut (abgetropft)',
+            '100 g Schinkenwürfel (oder Räuchertofu)',
+            '100 g Crème fraîche',
+            '1 EL Butterschmalz oder Öl',
+            'Salz, Pfeffer, etwas Kümmel'
+          ],
+          steps: '1. Schupfnudeln mit Schinkenwürfeln in Butterschmalz 5 Minuten goldbraun braten.\n2. Sauerkraut zugeben und weitere 5 Minuten mitbraten.\n3. Crème fraîche unterrühren und mit Salz und Pfeffer abschmecken.',
+          notes: 'Perfektes 20-Minuten-Gericht für kalte Tage.'
+        },
+        {
+          id: 'ck-5',
+          title: 'Kartoffel-Brokkoli-Gratin mit Käsekruste',
+          ckCategory: 'Vegetarisch',
+          category: 'Familie & Klassiker',
+          time: 45,
+          portions: 3,
+          url: 'https://www.chefkoch.de/rs/s0/Kartoffel+Brokkoli+Gratin/Rezepte.html',
+          ingredients: [
+            '600 g Kartoffeln (vorwiegend festkochend)',
+            '400 g Brokkoli',
+            '200 ml Sahne',
+            '150 ml Gemüsebrühe',
+            '120 g geriebener Gouda oder Emmentaler',
+            'Salz, Pfeffer, Muskat'
+          ],
+          steps: '1. Kartoffeln schälen, in dünne Scheiben schneiden und 8 Minuten vorkochen. Brokkoliröschen die letzten 3 Minuten mitgaren.\n2. Beides in eine Auflaufform schichten.\n3. Sahne und Brühe kräftig würzen, darübergießen und mit Käse bestreuen.\n4. Bei 190 °C ca. 25 Minuten goldbraun überbacken.',
+          notes: 'Lässt sich prima vorbereiten.'
+        },
+        {
+          id: 'ck-6',
+          title: 'Tassenkuchen – Schoko-Lava in 5 Minuten',
+          ckCategory: 'Dessert & Kuchen',
+          category: 'Dessert & Kuchen',
+          time: 10,
+          portions: 1,
+          url: 'https://www.chefkoch.de/rs/s0/Schoko+Tassenkuchen/Rezepte.html',
+          ingredients: [
+            '3 EL Mehl',
+            '2 EL Zucker',
+            '1,5 EL Backkakao',
+            '1/4 TL Backpulver',
+            '3 EL Milch',
+            '2 EL neutrales Pflanzenöl',
+            '2 Stücke Zartbitterschokolade'
+          ],
+          steps: '1. Alle trockenen Zutaten in einer großen mikrowellengeeigneten Tasse mischen.\n2. Milch und Öl glattrühren.\n3. Schokoladenstücke in die Mitte drücken.\n4. In der Mikrowelle bei 800 Watt ca. 60–75 Sekunden backen.',
+          notes: 'Wenn der süße Hunger sofort gestillt werden muss.'
+        },
+        {
+          id: 'ck-7',
+          title: 'Asiatische Gemüse-Nudel-Pfanne (Wok-Style)',
+          ckCategory: 'Schnell',
+          category: 'Schnell & unter der Woche',
+          time: 20,
+          portions: 2,
+          url: 'https://www.chefkoch.de/rs/s0/Asiatische+Nudelpfanne+Gem%C3%BCse/Rezepte.html',
+          ingredients: [
+            '200 g Mie-Nudeln',
+            '2 Karotten',
+            '1 rote Paprika',
+            '150 g Zuckerschoten oder Brokkoli',
+            '3 EL Sojasauce',
+            '1 EL Sesamöl',
+            '1 TL Honig',
+            '1 Knoblauchzehe & etwas Ingwer'
+          ],
+          steps: '1. Mie-Nudeln nach Packungsanweisung 4 Minuten in heißem Wasser ziehen lassen.\n2. Gemüse in feine Streifen schneiden und im Wok oder einer großen Pfanne scharf anbraten.\n3. Knoblauch und Ingwer kurz mitbraten.\n4. Nudeln abgießen, mit Sojasauce, Sesamöl und Honig zum Gemüse geben und 2 Minuten schwenken.',
+          notes: 'Mit geröstetem Sesam und Frühlingszwiebeln garnieren.'
+        },
+        {
+          id: 'ck-8',
+          title: 'Klassischer Apfel-Streuselkuchen vom Blech',
+          ckCategory: 'Dessert & Kuchen',
+          category: 'Dessert & Kuchen',
+          time: 55,
+          portions: 8,
+          url: 'https://www.chefkoch.de/rs/s0/Apfel+Streuselkuchen/Rezepte.html',
+          ingredients: [
+            '400 g Weizenmehl',
+            '200 g kalte Butter',
+            '180 g Zucker',
+            '1 Pck. Vanillezucker',
+            '1 Prise Salz',
+            '4 säuerliche Äpfel',
+            '1 TL Zimt'
+          ],
+          steps: '1. Mehl, Butter, Zucker, Vanillezucker und Salz zu Streuseln verkneten.\n2. Zwei Drittel der Streusel als Boden in eine gefettete Form drücken.\n3. Geschälte, in Spalten geschnittene Äpfel darauf verteilen und mit Zimt bestreuen.\n4. Restliche Streusel darübergeben und bei 180 °C ca. 35–40 Minuten backen.',
+          notes: 'Schmeckt lauwarm mit Vanilleeis oder Sahne fantastisch.'
+        }
+      ];
+
+      /* =========================================================================
+         2. STATE MANAGEMENT & PERSISTENZ (localStorage mit Schema-Merge)
+         ========================================================================= */
+      let state = {
+        version: APP_VERSION,
+        theme: 'dark',
+        myRecipes: [],
+        shoppingList: [],
+        hideCheckedShopping: false
+      };
+
+      let currentDetailRecipe = null;
+      let currentDetailPortions = 2;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state.myRecipes = JSON.parse(JSON.stringify(DEFAULT_MY_RECIPES));
+            saveState();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          state = {
+            version: APP_VERSION,
+            theme: parsed.theme === 'light' ? 'light' : 'dark',
+            myRecipes: Array.isArray(parsed.myRecipes) ? parsed.myRecipes : JSON.parse(JSON.stringify(DEFAULT_MY_RECIPES)),
+            shoppingList: Array.isArray(parsed.shoppingList) ? parsed.shoppingList : [],
+            hideCheckedShopping: Boolean(parsed.hideCheckedShopping)
+          };
+        } catch (err) {
+          console.error('Fehler beim Laden des Speichers:', err);
+          state.myRecipes = JSON.parse(JSON.stringify(DEFAULT_MY_RECIPES));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          updateNavBadge();
+        } catch (err) {
+          showToast('⚠️ Speicherplatz knapp – bitte Backup erstellen.');
+        }
+      }
+
+      /* =========================================================================
+         3. HILFSFUNKTIONEN (Toasts, Zutaten-Parser, Skalierung, XSS-Schutz)
+         ========================================================================= */
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2400);
+      }
+
+      function parseIngredientLine(line) {
+        const clean = line.trim();
+        const match = clean.match(/^(\d+(?:[.,]\d+)?)\s*(g|kg|ml|l|EL|TL|Pck\.|Dose|Dosen|Scheiben|Stück|Zehen|Stangen)?\s+(.+)$/i);
+        if (match) {
+          return {
+            amount: parseFloat(match[1].replace(',', '.')),
+            unit: match[2] || '',
+            name: match[3].trim()
+          };
+        }
+        return { amount: null, unit: '', name: clean };
+      }
+
+      function formatScaledIngredient(line, basePortions, targetPortions) {
+        if (!basePortions || basePortions === targetPortions) return line;
+        const parsed = parseIngredientLine(line);
+        if (parsed.amount === null) return line;
+        const factor = targetPortions / basePortions;
+        const scaled = Math.round(parsed.amount * factor * 10) / 10;
+        const formattedNum = String(scaled).replace('.', ',');
+        return `${formattedNum}${parsed.unit ? ' ' + parsed.unit : ''} ${parsed.name}`;
+      }
+
+      function addIngredientsToShoppingList(ingredientsArray, sourceTitle, basePortions, targetPortions) {
+        let addedCount = 0;
+        ingredientsArray.forEach(rawLine => {
+          const scaledLine = formatScaledIngredient(rawLine, basePortions, targetPortions);
+          const parsed = parseIngredientLine(scaledLine);
+          const normName = parsed.name.toLowerCase();
+
+          const existing = state.shoppingList.find(item =>
+            !item.checked &&
+            item.normName === normName &&
+            (item.unit || '').toLowerCase() === (parsed.unit || '').toLowerCase()
+          );
+
+          if (existing && existing.amount !== null && parsed.amount !== null) {
+            existing.amount = Math.round((existing.amount + parsed.amount) * 10) / 10;
+            const numStr = String(existing.amount).replace('.', ',');
+            existing.label = `${numStr}${existing.unit ? ' ' + existing.unit : ''} ${existing.displayName}`;
+            if (!existing.sources.includes(sourceTitle)) {
+              existing.sources.push(sourceTitle);
+            }
+          } else {
+            state.shoppingList.unshift({
+              id: 'shop-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+              label: scaledLine,
+              normName: normName,
+              displayName: parsed.name,
+              amount: parsed.amount,
+              unit: parsed.unit,
+              checked: false,
+              sources: sourceTitle ? [sourceTitle] : ['Manuell']
+            });
+          }
+          addedCount++;
+        });
+
+        saveState();
+        renderShoppingList();
+        showToast(`🛒 ${addedCount} Zutaten auf Einkaufsliste gelegt`);
+      }
+
+      /* =========================================================================
+         3B. AGENTUR-CUSTOM-DROPDOWNS (Synchronisiert mit <select>)
+         ========================================================================= */
+      const customSelectRegistry = new Map();
+      let openMenuEl = null;
+      let openSelectWrapper = null;
+
+      function closeAllCustomSelects() {
+        if (openMenuEl) {
+          openMenuEl.classList.remove('open');
+          openMenuEl.remove();
+          openMenuEl = null;
+        }
+        if (openSelectWrapper) {
+          openSelectWrapper.classList.remove('open');
+          const trig = openSelectWrapper.querySelector('.agency-select-trigger');
+          if (trig) trig.setAttribute('aria-expanded', 'false');
+          openSelectWrapper = null;
+        }
+      }
+
+      function positionMenu(triggerEl, menuEl) {
+        const rect = triggerEl.getBoundingClientRect();
+        const menuWidth = Math.max(rect.width, 210);
+        let left = rect.left;
+        if (left + menuWidth > window.innerWidth - 12) {
+          left = Math.max(12, window.innerWidth - menuWidth - 12);
+        }
+        menuEl.style.minWidth = `${rect.width}px`;
+        menuEl.style.maxWidth = `${Math.min(menuWidth, window.innerWidth - 24)}px`;
+        menuEl.style.left = `${left}px`;
+
+        const estHeight = Math.min(320, menuEl.scrollHeight || 220);
+        const spaceBelow = window.innerHeight - rect.bottom - 12;
+        if (spaceBelow < estHeight && rect.top > estHeight + 16) {
+          menuEl.style.top = `${Math.max(12, rect.top - estHeight - 6)}px`;
+        } else {
+          menuEl.style.top = `${Math.min(window.innerHeight - 80, rect.bottom + 6)}px`;
+        }
+      }
+
+      function openCustomSelectMenu(selectEl, wrapperEl, triggerEl) {
+        const wasSame = openSelectWrapper === wrapperEl;
+        closeAllCustomSelects();
+        if (wasSame) return;
+
+        const menuEl = document.createElement('div');
+        menuEl.className = 'agency-select-menu';
+        menuEl.setAttribute('role', 'listbox');
+        if (state.theme === 'light') {
+          menuEl.style.background = '#fcfaf4';
+          menuEl.style.color = '#1c1915';
+        } else {
+          menuEl.style.background = '#14151a';
+          menuEl.style.color = '#f6efe0';
+        }
+
+        Array.from(selectEl.options).forEach(opt => {
+          const isSel = opt.value === selectEl.value;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `agency-select-option ${isSel ? 'selected' : ''}`;
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+          btn.innerHTML = `<span>${escapeHtml(opt.textContent)}</span>${isSel ? '<span class="agency-select-check">✓</span>' : ''}`;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            selectEl.value = opt.value;
+            selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+            syncCustomSelect(selectEl.id);
+            closeAllCustomSelects();
+            triggerEl.focus();
+          });
+          menuEl.appendChild(btn);
+        });
+
+        document.body.appendChild(menuEl);
+        positionMenu(triggerEl, menuEl);
+        menuEl.classList.add('open');
+        wrapperEl.classList.add('open');
+        triggerEl.setAttribute('aria-expanded', 'true');
+        openMenuEl = menuEl;
+        openSelectWrapper = wrapperEl;
+      }
+
+      function syncCustomSelect(selectId) {
+        const entry = customSelectRegistry.get(selectId);
+        if (!entry) return;
+        const { selectEl, valueSpan } = entry;
+        const selectedOpt = selectEl.options[selectEl.selectedIndex] || selectEl.options[0];
+        valueSpan.textContent = selectedOpt ? selectedOpt.textContent : '';
+      }
+
+      function initCustomSelects() {
+        document.querySelectorAll('select[data-custom-select]').forEach(selectEl => {
+          if (customSelectRegistry.has(selectEl.id)) {
+            syncCustomSelect(selectEl.id);
+            return;
+          }
+          selectEl.classList.add('native-select-hidden');
+          const wrapperEl = document.createElement('div');
+          wrapperEl.className = 'agency-select';
+
+          const triggerEl = document.createElement('button');
+          triggerEl.type = 'button';
+          triggerEl.className = 'agency-select-trigger';
+          triggerEl.setAttribute('aria-haspopup', 'listbox');
+          triggerEl.setAttribute('aria-expanded', 'false');
+
+          const valueSpan = document.createElement('span');
+          valueSpan.className = 'agency-select-value';
+
+          const chevronSpan = document.createElement('span');
+          chevronSpan.className = 'agency-select-chevron';
+          chevronSpan.setAttribute('aria-hidden', 'true');
+          chevronSpan.textContent = '▾';
+
+          triggerEl.appendChild(valueSpan);
+          triggerEl.appendChild(chevronSpan);
+          wrapperEl.appendChild(triggerEl);
+
+          selectEl.parentNode.insertBefore(wrapperEl, selectEl.nextSibling);
+
+          triggerEl.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openCustomSelectMenu(selectEl, wrapperEl, triggerEl);
+          });
+
+          selectEl.addEventListener('change', () => syncCustomSelect(selectEl.id));
+
+          customSelectRegistry.set(selectEl.id, { selectEl, wrapperEl, triggerEl, valueSpan });
+          syncCustomSelect(selectEl.id);
+        });
+
+        document.addEventListener('click', (ev) => {
+          if (openSelectWrapper && !openSelectWrapper.contains(ev.target) && (!openMenuEl || !openMenuEl.contains(ev.target))) {
+            closeAllCustomSelects();
+          }
+        });
+
+        document.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape') closeAllCustomSelects();
+        });
+
+        window.addEventListener('scroll', closeAllCustomSelects, { passive: true });
+        window.addEventListener('resize', closeAllCustomSelects, { passive: true });
+      }
+
+      /* =========================================================================
+         4. THEME, EMBLEM-SYNC & NAVIGATION
+         ========================================================================= */
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        const isLight = theme === 'light';
+
+        const meta = document.getElementById('themeColorMeta');
+        if (meta) {
+          meta.setAttribute('content', isLight ? '#f5f1e6' : '#070708');
+        }
+
+        const activeEmblemUri = isLight ? EMBLEM_LIGHT_URI : EMBLEM_DARK_URI;
+        const headerImg = document.getElementById('headerEmblemImg');
+        if (headerImg) headerImg.src = activeEmblemUri;
+
+        const randomImg = document.getElementById('randomEmblemImg');
+        if (randomImg) randomImg.src = activeEmblemUri;
+
+        const appleIcon = document.getElementById('appleTouchIconLink');
+        if (appleIcon) {
+          appleIcon.href = isLight ? './apple-touch-icon-light.png' : './apple-touch-icon-dark.png';
+        }
+
+        document.getElementById('themeToggleBtn').textContent = isLight ? '🌙' : '☀️';
+      }
+
+      function switchView(targetId) {
+        closeAllCustomSelects();
+        document.querySelectorAll('.view-section').forEach(sec => {
+          sec.classList.toggle('active', sec.id === targetId);
+        });
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.target === targetId);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (targetId === 'view-toc') renderTOC();
+        if (targetId === 'view-mine') renderMyRecipes();
+        if (targetId === 'view-shopping') renderShoppingList();
+        if (targetId === 'view-chefkoch') renderChefkochRecipes();
+      }
+
+      function updateNavBadge() {
+        const openCount = state.shoppingList.filter(i => !i.checked).length;
+        const badge = document.getElementById('navShopBadge');
+        if (openCount > 0) {
+          badge.style.display = 'grid';
+          badge.textContent = openCount > 99 ? '99+' : openCount;
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+
+      /* =========================================================================
+         5. RENDERING: MEINE GERICHTE
+         ========================================================================= */
+      let mineQuickFilter = 'all';
+
+      function renderMyRecipes() {
+        const searchInput = document.getElementById('mineSearchInput');
+        const clearBtn = document.getElementById('mineSearchClear');
+        const query = searchInput.value.trim().toLowerCase();
+        if (clearBtn) clearBtn.classList.toggle('visible', searchInput.value.length > 0);
+
+        const cat = document.getElementById('mineCategoryFilter').value;
+        const maxTime = parseInt(document.getElementById('mineTimeFilter').value, 10);
+
+        const filtered = state.myRecipes.filter(r => {
+          if (cat !== 'all' && r.category !== cat) return false;
+          if (r.time > maxTime) return false;
+          if (mineQuickFilter === 'fav' && !r.favorite) return false;
+          if (mineQuickFilter === 'fast' && r.time > 25) return false;
+          if (query) {
+            const hay = (r.title + ' ' + r.category + ' ' + r.ingredients.join(' ') + ' ' + (r.notes || '')).toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        const grid = document.getElementById('mineRecipeGrid');
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state glass-card" style="grid-column: 1 / -1;">
+              <div style="font-size: 2rem; margin-bottom: 8px;">🍽️</div>
+              <strong>Keine Gerichte gefunden</strong>
+              <p style="font-size: 0.88rem; margin-top: 4px;">Passe deine Filter an oder lege ein neues Gericht an.</p>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(r => `
+          <article class="recipe-card">
+            <div>
+              <div class="recipe-card-top">
+                <h3 class="recipe-title" data-open-mine="${escapeHtml(r.id)}">${escapeHtml(r.title)}</h3>
+                <button class="fav-btn ${r.favorite ? 'active' : ''}" data-fav-mine="${escapeHtml(r.id)}" title="Favorit">
+                  ${r.favorite ? '★' : '☆'}
+                </button>
+              </div>
+              <div class="recipe-meta">
+                <span class="badge badge-amber">⏱ ${r.time} Min.</span>
+                <span class="badge">🍽️ ${r.portions} Port.</span>
+                <span class="badge">${escapeHtml(r.category)}</span>
+              </div>
+            </div>
+            <div class="recipe-actions">
+              <button class="btn btn-secondary btn-sm" data-open-mine="${escapeHtml(r.id)}">Rezept</button>
+              <button class="btn btn-lime btn-sm" data-shop-mine="${escapeHtml(r.id)}">🛒 Einkaufsliste</button>
+              <button class="btn btn-secondary btn-sm" data-edit-mine="${escapeHtml(r.id)}">✏️</button>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      /* =========================================================================
+         6. RENDERING: INHALTSVERZEICHNIS
+         ========================================================================= */
+      function renderTOC() {
+        const allCombined = [
+          ...state.myRecipes.map(r => ({ ...r, source: 'mine' })),
+          ...CHEFKOCH_RECIPES.map(r => ({ ...r, source: 'chefkoch' }))
+        ];
+
+        document.getElementById('tocTotalCount').textContent = `${allCombined.length} Rezepte gesamt`;
+
+        const rubrics = [
+          {
+            title: 'Schnell & unter der Woche',
+            desc: 'Feierabend-Retter in ≤ 25 Minuten',
+            icon: '⚡',
+            count: allCombined.filter(r => r.time <= 25).length,
+            action: () => {
+              switchView('view-mine');
+              document.getElementById('mineCategoryFilter').value = 'all';
+              document.getElementById('mineTimeFilter').value = '30';
+              syncCustomSelect('mineCategoryFilter');
+              syncCustomSelect('mineTimeFilter');
+              renderMyRecipes();
+            }
+          },
+          {
+            title: 'Feierabend & Pfanne / Ofen / Airfryer',
+            desc: 'Wenig Abwasch, voller Geschmack',
+            icon: '🍳',
+            count: allCombined.filter(r => r.category === 'Feierabend & Pfanne / Ofen / Airfryer').length,
+            action: () => {
+              switchView('view-mine');
+              document.getElementById('mineCategoryFilter').value = 'Feierabend & Pfanne / Ofen / Airfryer';
+              document.getElementById('mineTimeFilter').value = '999';
+              syncCustomSelect('mineCategoryFilter');
+              syncCustomSelect('mineTimeFilter');
+              renderMyRecipes();
+            }
+          },
+          {
+            title: 'Mediterran & Leicht',
+            desc: 'Frische Küche wie im Urlaub',
+            icon: '🍋',
+            count: allCombined.filter(r => r.category === 'Mediterran & Leicht').length,
+            action: () => {
+              switchView('view-mine');
+              document.getElementById('mineCategoryFilter').value = 'Mediterran & Leicht';
+              document.getElementById('mineTimeFilter').value = '999';
+              syncCustomSelect('mineCategoryFilter');
+              syncCustomSelect('mineTimeFilter');
+              renderMyRecipes();
+            }
+          },
+          {
+            title: 'Familie & Klassiker',
+            desc: 'Beliebte Wohlfühlgerichte für alle',
+            icon: '🏡',
+            count: allCombined.filter(r => r.category === 'Familie & Klassiker').length,
+            action: () => {
+              switchView('view-mine');
+              document.getElementById('mineCategoryFilter').value = 'Familie & Klassiker';
+              document.getElementById('mineTimeFilter').value = '999';
+              syncCustomSelect('mineCategoryFilter');
+              syncCustomSelect('mineTimeFilter');
+              renderMyRecipes();
+            }
+          },
+          {
+            title: 'Vorratskammer / Reste verwerten',
+            desc: 'Clever kochen mit dem, was da ist',
+            icon: '🥫',
+            count: allCombined.filter(r => r.category === 'Vorratskammer / Reste verwerten').length,
+            action: () => {
+              switchView('view-mine');
+              document.getElementById('mineCategoryFilter').value = 'Vorratskammer / Reste verwerten';
+              document.getElementById('mineTimeFilter').value = '999';
+              syncCustomSelect('mineCategoryFilter');
+              syncCustomSelect('mineTimeFilter');
+              renderMyRecipes();
+            }
+          },
+          {
+            title: 'Inspiration: Beste Gerichte von Chefkoch',
+            desc: 'Kuratierte Klassiker & Direktlinks',
+            icon: '👨‍🍳',
+            count: CHEFKOCH_RECIPES.length,
+            action: () => switchView('view-chefkoch')
+          }
+        ];
+
+        const grid = document.getElementById('tocGrid');
+        grid.innerHTML = rubrics.map((rub, idx) => `
+          <div class="toc-card" data-toc-idx="${idx}">
+            <div>
+              <div style="font-size: 1.05rem; font-weight: 700; margin-bottom: 3px;">
+                ${rub.icon} ${escapeHtml(rub.title)}
+              </div>
+              <div style="font-size: 0.83rem; color: var(--text-secondary);">
+                ${escapeHtml(rub.desc)}
+              </div>
+            </div>
+            <div class="toc-count">${rub.count}</div>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.toc-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const idx = parseInt(card.dataset.tocIdx, 10);
+            rubrics[idx].action();
+          });
+        });
+      }
+
+      /* =========================================================================
+         7. RENDERING: EINKAUFSLISTE
+         ========================================================================= */
+      function renderShoppingList() {
+        const container = document.getElementById('shoppingListContainer');
+        const toggleBtn = document.getElementById('toggleCheckedBtn');
+        toggleBtn.textContent = state.hideCheckedShopping ? '👁️ Erledigte zeigen' : '🙈 Erledigte ausblenden';
+
+        const visibleItems = state.shoppingList.filter(item =>
+          state.hideCheckedShopping ? !item.checked : true
+        );
+
+        if (visibleItems.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state glass-card">
+              <div style="font-size: 2rem; margin-bottom: 8px;">🛒</div>
+              <strong>Deine Einkaufsliste ist leer</strong>
+              <p style="font-size: 0.88rem; margin-top: 4px;">Füge oben manuell Artikel hinzu oder übernimm Zutaten direkt aus einem Rezept.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = visibleItems.map(item => `
+          <div class="shop-item ${item.checked ? 'checked' : ''}">
+            <div class="shop-left" data-toggle-shop="${escapeHtml(item.id)}">
+              <div class="shop-checkbox">${item.checked ? '✓' : ''}</div>
+              <div>
+                <div class="shop-name" style="font-weight: 600;">${escapeHtml(item.label)}</div>
+                <span class="shop-source">Aus: ${escapeHtml((item.sources || []).join(', '))}</span>
+              </div>
+            </div>
+            <button class="icon-btn" data-del-shop="${escapeHtml(item.id)}" aria-label="Löschen" style="height:34px; padding:0 9px;">✕</button>
+          </div>
+        `).join('');
+      }
+
+      /* =========================================================================
+         8. RENDERING: CHEFKOCH AUSWAHL
+         ========================================================================= */
+      function renderChefkochRecipes() {
+        const searchInput = document.getElementById('ckSearchInput');
+        const clearBtn = document.getElementById('ckSearchClear');
+        const query = searchInput.value.trim().toLowerCase();
+        if (clearBtn) clearBtn.classList.toggle('visible', searchInput.value.length > 0);
+
+        const cat = document.getElementById('ckCategoryFilter').value;
+
+        const filtered = CHEFKOCH_RECIPES.filter(r => {
+          if (cat !== 'all' && r.ckCategory !== cat) return false;
+          if (query) {
+            const hay = (r.title + ' ' + r.ckCategory + ' ' + r.ingredients.join(' ')).toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        const grid = document.getElementById('ckRecipeGrid');
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div class="empty-state glass-card" style="grid-column: 1 / -1;">Keine passenden Chefkoch-Vorlagen gefunden.</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(r => `
+          <article class="recipe-card">
+            <div>
+              <div class="recipe-card-top">
+                <h3 class="recipe-title" data-open-ck="${escapeHtml(r.id)}">${escapeHtml(r.title)}</h3>
+                <span class="badge badge-amber">Chefkoch</span>
+              </div>
+              <div class="recipe-meta">
+                <span class="badge">⏱ ${r.time} Min.</span>
+                <span class="badge">🍽️ ${r.portions} Port.</span>
+                <span class="badge">${escapeHtml(r.ckCategory)}</span>
+              </div>
+            </div>
+            <div class="recipe-actions">
+              <button class="btn btn-secondary btn-sm" data-open-ck="${escapeHtml(r.id)}">Ansehen</button>
+              <button class="btn btn-primary btn-sm" data-adopt-ck="${escapeHtml(r.id)}">+ Übernehmen</button>
+              <button class="btn btn-lime btn-sm" data-shop-ck="${escapeHtml(r.id)}">🛒</button>
+              <a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">↗ Chefkoch</a>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function adoptChefkochRecipe(ckId) {
+        const tpl = CHEFKOCH_RECIPES.find(r => r.id === ckId);
+        if (!tpl) return;
+
+        const alreadyExists = state.myRecipes.some(r => r.title.toLowerCase() === tpl.title.toLowerCase());
+        const newRecipe = {
+          id: 'mine-' + Date.now(),
+          title: alreadyExists ? `${tpl.title} (Kopie)` : tpl.title,
+          category: tpl.category,
+          time: tpl.time,
+          portions: tpl.portions,
+          favorite: false,
+          url: tpl.url,
+          ingredients: [...tpl.ingredients],
+          steps: tpl.steps,
+          notes: tpl.notes || 'Übernommen aus der Chefkoch-Auswahl'
+        };
+
+        state.myRecipes.unshift(newRecipe);
+        saveState();
+        renderMyRecipes();
+        showToast('📖 In „Meine Gerichte“ gespeichert!');
+      }
+
+      /* =========================================================================
+         9. ZUFALLSGENERATOR
+         ========================================================================= */
+      function rollRandomRecipe() {
+        const source = document.getElementById('randSource').value;
+        const cat = document.getElementById('randCategory').value;
+        const maxTime = parseInt(document.getElementById('randMaxTime').value, 10);
+
+        let pool = [];
+        if (source === 'all' || source === 'mine') {
+          pool.push(...state.myRecipes.map(r => ({ ...r, _origin: 'mine' })));
+        }
+        if (source === 'all' || source === 'chefkoch') {
+          pool.push(...CHEFKOCH_RECIPES.map(r => ({ ...r, _origin: 'chefkoch' })));
+        }
+
+        pool = pool.filter(r => {
+          if (r.time > maxTime) return false;
+          if (cat !== 'all') {
+            const matchesCat = r.category === cat || r.ckCategory === cat;
+            if (!matchesCat) return false;
+          }
+          return true;
+        });
+
+        const resContainer = document.getElementById('randomResultContainer');
+        if (pool.length === 0) {
+          resContainer.innerHTML = `
+            <div class="glass-card empty-state">
+              <strong>Kein Treffer für diese Filter</strong>
+              <p style="font-size: 0.88rem; margin-top: 4px;">Setze Kategorie oder maximale Zeit etwas weiter.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        const isMine = chosen._origin === 'mine';
+
+        resContainer.innerHTML = `
+          <div class="glass-card highlight" style="animation: fadeIn 0.25s ease;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <span class="badge badge-lime">✨ Empfehlung (${isMine ? 'Tati’s Gericht' : 'Chefkoch'})</span>
+              <span class="badge badge-amber">⏱ ${chosen.time} Min. · ${chosen.portions} Port.</span>
+            </div>
+            <h2 style="font-size: 1.25rem; font-weight: 750; margin-bottom: 10px;">${escapeHtml(chosen.title)}</h2>
+            
+            <div style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 12px;">
+              <strong style="color: var(--text-primary);">Zutaten:</strong> ${escapeHtml(chosen.ingredients.join(' · '))}
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <button class="btn btn-primary btn-sm" id="randRollAgainBtn">🎲 Neu würfeln</button>
+              <button class="btn btn-secondary btn-sm" id="randOpenDetailBtn">📖 Zubereitung ansehen</button>
+              <button class="btn btn-lime btn-sm" id="randAddShopBtn">🛒 Zutaten auf Einkaufsliste</button>
+              ${isMine
+                ? `<button class="btn btn-secondary btn-sm" id="randFavBtn">${chosen.favorite ? '★ Favorit' : '☆ Favorisieren'}</button>`
+                : `<button class="btn btn-secondary btn-sm" id="randAdoptBtn">+ In Meine Gerichte</button>`
+              }
+            </div>
+          </div>
+        `;
+
+        document.getElementById('randRollAgainBtn').addEventListener('click', rollRandomRecipe);
+        document.getElementById('randOpenDetailBtn').addEventListener('click', () => openDetailModal(chosen, isMine));
+        document.getElementById('randAddShopBtn').addEventListener('click', () => {
+          addIngredientsToShoppingList(chosen.ingredients, chosen.title, chosen.portions, chosen.portions);
+        });
+
+        if (isMine) {
+          document.getElementById('randFavBtn').addEventListener('click', () => {
+            const target = state.myRecipes.find(r => r.id === chosen.id);
+            if (target) {
+              target.favorite = !target.favorite;
+              saveState();
+              renderMyRecipes();
+              showToast(target.favorite ? '⭐ Zu Favoriten hinzugefügt' : 'Aus Favoriten entfernt');
+              rollRandomRecipe();
+            }
+          });
+        } else {
+          document.getElementById('randAdoptBtn').addEventListener('click', () => adoptChefkochRecipe(chosen.id));
+        }
+      }
+
+      /* =========================================================================
+         10. REZEPT DETAIL-MODAL & EDITOR-MODAL
+         ========================================================================= */
+      function openDetailModal(recipe, isMine) {
+        closeAllCustomSelects();
+        currentDetailRecipe = { ...recipe, _isMine: isMine };
+        currentDetailPortions = recipe.portions || 2;
+
+        document.getElementById('detailTitle').textContent = recipe.title;
+        document.getElementById('detailMeta').innerHTML = `
+          <span class="badge badge-amber">⏱ ${recipe.time} Min.</span>
+          <span class="badge">${escapeHtml(recipe.category || recipe.ckCategory)}</span>
+          <span class="badge">${isMine ? 'Tati’s Sammlung' : 'Chefkoch-Vorlage'}</span>
+        `;
+        document.getElementById('detailSteps').textContent = recipe.steps;
+
+        const notesWrap = document.getElementById('detailNotesWrap');
+        if (recipe.notes && recipe.notes.trim()) {
+          notesWrap.style.display = 'block';
+          document.getElementById('detailNotes').textContent = recipe.notes;
+        } else {
+          notesWrap.style.display = 'none';
+        }
+
+        renderDetailIngredients();
+
+        const footer = document.getElementById('detailFooterActions');
+        if (isMine) {
+          footer.innerHTML = `
+            <button class="btn btn-secondary btn-sm" id="detailEditBtn">✏️ Bearbeiten</button>
+            <button class="btn btn-danger btn-sm" id="detailDeleteBtn">🗑️ Löschen</button>
+            ${recipe.url ? `<a href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">↗ Quelle öffnen</a>` : ''}
+          `;
+          document.getElementById('detailEditBtn').addEventListener('click', () => {
+            closeModal('detailModal');
+            openEditorModal(recipe);
+          });
+          document.getElementById('detailDeleteBtn').addEventListener('click', () => {
+            if (confirm(`Möchtest du „${recipe.title}“ wirklich löschen?`)) {
+              state.myRecipes = state.myRecipes.filter(r => r.id !== recipe.id);
+              saveState();
+              renderMyRecipes();
+              closeModal('detailModal');
+              showToast('🗑️ Gericht gelöscht');
+            }
+          });
+        } else {
+          footer.innerHTML = `
+            <button class="btn btn-primary btn-sm" id="detailAdoptBtn">+ In Tati’s Gerichte speichern</button>
+            ${recipe.url ? `<a href="${escapeHtml(recipe.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">↗ Auf Chefkoch.de öffnen</a>` : ''}
+          `;
+          document.getElementById('detailAdoptBtn').addEventListener('click', () => {
+            adoptChefkochRecipe(recipe.id);
+          });
+        }
+
+        document.getElementById('detailModal').classList.add('open');
+      }
+
+      function renderDetailIngredients() {
+        if (!currentDetailRecipe) return;
+        document.getElementById('detailPortionsValue').textContent = currentDetailPortions;
+        const list = document.getElementById('detailIngredientsList');
+        list.innerHTML = currentDetailRecipe.ingredients.map(line => {
+          const scaled = formatScaledIngredient(line, currentDetailRecipe.portions, currentDetailPortions);
+          return `<li><span>${escapeHtml(scaled)}</span></li>`;
+        }).join('');
+      }
+
+      function openEditorModal(recipe = null) {
+        closeAllCustomSelects();
+        const isEdit = Boolean(recipe);
+        document.getElementById('editorModalTitle').textContent = isEdit ? 'Gericht bearbeiten' : 'Neues Gericht anlegen';
+        document.getElementById('editRecipeId').value = isEdit ? recipe.id : '';
+        document.getElementById('editTitle').value = isEdit ? recipe.title : '';
+        document.getElementById('editCategory').value = isEdit ? recipe.category : 'Schnell & unter der Woche';
+        document.getElementById('editTime').value = isEdit ? recipe.time : 25;
+        document.getElementById('editPortions').value = isEdit ? recipe.portions : 2;
+        document.getElementById('editUrl').value = isEdit ? (recipe.url || '') : '';
+        document.getElementById('editIngredients').value = isEdit ? recipe.ingredients.join('\n') : '';
+        document.getElementById('editSteps').value = isEdit ? recipe.steps : '';
+        document.getElementById('editNotes').value = isEdit ? (recipe.notes || '') : '';
+
+        syncCustomSelect('editCategory');
+        document.getElementById('editorModal').classList.add('open');
+      }
+
+      function closeModal(modalId) {
+        closeAllCustomSelects();
+        document.getElementById(modalId).classList.remove('open');
+      }
+
+      /* =========================================================================
+         11. BACKUP EXPORT / IMPORT
+         ========================================================================= */
+      function exportBackup() {
+        const payload = {
+          app: 'Tatis Koch App',
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `tatis-koch-app-backup-${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('⬇️ Backup heruntergeladen');
+      }
+
+      function importBackup(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const incoming = parsed.data ? parsed.data : parsed;
+            if (!Array.isArray(incoming.myRecipes)) {
+              throw new Error('Ungültiges Backup-Format');
+            }
+            if (!confirm(`Backup mit ${incoming.myRecipes.length} Rezepten laden? Bestehende Daten werden überschrieben.`)) {
+              return;
+            }
+            state.myRecipes = incoming.myRecipes;
+            state.shoppingList = Array.isArray(incoming.shoppingList) ? incoming.shoppingList : [];
+            if (incoming.theme) applyTheme(incoming.theme);
+            saveState();
+            renderMyRecipes();
+            renderShoppingList();
+            renderTOC();
+            closeModal('backupModal');
+            showToast('✅ Backup erfolgreich wiederhergestellt');
+          } catch (err) {
+            alert('Fehler beim Import: Die Datei ist kein gültiges Tati’s-Koch-App-Backup.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* =========================================================================
+         12. EVENT LISTENER & INITIALISIERUNG
+         ========================================================================= */
+      function bindEvents() {
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.target));
+        });
+
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+          saveState();
+        });
+
+        document.getElementById('backupModalBtn').addEventListener('click', () => {
+          closeAllCustomSelects();
+          document.getElementById('storageStatsText').textContent =
+            `${state.myRecipes.length} eigene Gerichte · ${state.shoppingList.length} Einkaufsposten`;
+          document.getElementById('backupModal').classList.add('open');
+        });
+        document.getElementById('closeBackupModalBtn').addEventListener('click', () => closeModal('backupModal'));
+        document.getElementById('exportJsonBtn').addEventListener('click', exportBackup);
+        document.getElementById('importJsonInput').addEventListener('change', (e) => importBackup(e.target.files[0]));
+
+        document.getElementById('rollDiceBtn').addEventListener('click', rollRandomRecipe);
+
+        document.getElementById('mineSearchInput').addEventListener('input', renderMyRecipes);
+        document.getElementById('mineSearchClear').addEventListener('click', () => {
+          document.getElementById('mineSearchInput').value = '';
+          renderMyRecipes();
+        });
+        document.getElementById('mineCategoryFilter').addEventListener('change', renderMyRecipes);
+        document.getElementById('mineTimeFilter').addEventListener('change', renderMyRecipes);
+
+        document.querySelectorAll('[data-mine-quick]').forEach(chip => {
+          chip.addEventListener('click', () => {
+            document.querySelectorAll('[data-mine-quick]').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            mineQuickFilter = chip.dataset.mineQuick;
+            renderMyRecipes();
+          });
+        });
+
+        document.getElementById('mineRecipeGrid').addEventListener('click', (e) => {
+          const openId = e.target.closest('[data-open-mine]')?.dataset.openMine;
+          if (openId) {
+            const rec = state.myRecipes.find(r => r.id === openId);
+            if (rec) openDetailModal(rec, true);
+            return;
+          }
+          const favId = e.target.closest('[data-fav-mine]')?.dataset.favMine;
+          if (favId) {
+            const rec = state.myRecipes.find(r => r.id === favId);
+            if (rec) {
+              rec.favorite = !rec.favorite;
+              saveState();
+              renderMyRecipes();
+              showToast(rec.favorite ? '⭐ Favorisiert' : 'Favorit entfernt');
+            }
+            return;
+          }
+          const shopId = e.target.closest('[data-shop-mine]')?.dataset.shopMine;
+          if (shopId) {
+            const rec = state.myRecipes.find(r => r.id === shopId);
+            if (rec) addIngredientsToShoppingList(rec.ingredients, rec.title, rec.portions, rec.portions);
+            return;
+          }
+          const editId = e.target.closest('[data-edit-mine]')?.dataset.editMine;
+          if (editId) {
+            const rec = state.myRecipes.find(r => r.id === editId);
+            if (rec) openEditorModal(rec);
+          }
+        });
+
+        document.getElementById('addNewRecipeBtn').addEventListener('click', () => openEditorModal(null));
+        document.getElementById('closeEditorModalBtn').addEventListener('click', () => closeModal('editorModal'));
+
+        document.getElementById('recipeForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('editRecipeId').value;
+          const ingredientsRaw = document.getElementById('editIngredients').value
+            .split('\n')
+            .map(l => l.trim())
+            .filter(Boolean);
+
+          const recipeData = {
+            id: id || 'mine-' + Date.now(),
+            title: document.getElementById('editTitle').value.trim(),
+            category: document.getElementById('editCategory').value,
+            time: parseInt(document.getElementById('editTime').value, 10) || 20,
+            portions: parseInt(document.getElementById('editPortions').value, 10) || 2,
+            url: document.getElementById('editUrl').value.trim(),
+            ingredients: ingredientsRaw,
+            steps: document.getElementById('editSteps').value.trim(),
+            notes: document.getElementById('editNotes').value.trim(),
+            favorite: false
+          };
+
+          if (id) {
+            const idx = state.myRecipes.findIndex(r => r.id === id);
+            if (idx !== -1) {
+              recipeData.favorite = state.myRecipes[idx].favorite;
+              state.myRecipes[idx] = recipeData;
+            }
+          } else {
+            state.myRecipes.unshift(recipeData);
+          }
+
+          saveState();
+          renderMyRecipes();
+          closeModal('editorModal');
+          showToast('💾 Gericht gespeichert');
+        });
+
+        document.getElementById('closeDetailModalBtn').addEventListener('click', () => closeModal('detailModal'));
+        document.getElementById('decPortionBtn').addEventListener('click', () => {
+          if (currentDetailPortions > 1) {
+            currentDetailPortions--;
+            renderDetailIngredients();
+          }
+        });
+        document.getElementById('incPortionBtn').addEventListener('click', () => {
+          if (currentDetailPortions < 30) {
+            currentDetailPortions++;
+            renderDetailIngredients();
+          }
+        });
+        document.getElementById('detailAddToShopBtn').addEventListener('click', () => {
+          if (!currentDetailRecipe) return;
+          addIngredientsToShoppingList(
+            currentDetailRecipe.ingredients,
+            currentDetailRecipe.title,
+            currentDetailRecipe.portions,
+            currentDetailPortions
+          );
+        });
+
+        const addManualItem = () => {
+          const input = document.getElementById('manualShopInput');
+          const val = input.value.trim();
+          if (!val) return;
+          addIngredientsToShoppingList([val], 'Manuell', 1, 1);
+          input.value = '';
+        };
+
+        document.getElementById('manualShopAddBtn').addEventListener('click', addManualItem);
+        document.getElementById('manualShopInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addManualItem();
+          }
+        });
+
+        document.getElementById('shoppingListContainer').addEventListener('click', (e) => {
+          const toggleId = e.target.closest('[data-toggle-shop]')?.dataset.toggleShop;
+          if (toggleId) {
+            const item = state.shoppingList.find(i => i.id === toggleId);
+            if (item) {
+              item.checked = !item.checked;
+              saveState();
+              renderShoppingList();
+            }
+            return;
+          }
+          const delId = e.target.closest('[data-del-shop]')?.dataset.delShop;
+          if (delId) {
+            state.shoppingList = state.shoppingList.filter(i => i.id !== delId);
+            saveState();
+            renderShoppingList();
+          }
+        });
+
+        document.getElementById('toggleCheckedBtn').addEventListener('click', () => {
+          state.hideCheckedShopping = !state.hideCheckedShopping;
+          saveState();
+          renderShoppingList();
+        });
+
+        document.getElementById('clearCheckedBtn').addEventListener('click', () => {
+          const hasChecked = state.shoppingList.some(i => i.checked);
+          if (!hasChecked) {
+            showToast('Keine erledigten Einträge vorhanden');
+            return;
+          }
+          state.shoppingList = state.shoppingList.filter(i => !i.checked);
+          saveState();
+          renderShoppingList();
+          showToast('✓ Erledigte Einträge entfernt');
+        });
+
+        document.getElementById('clearAllShoppingBtn').addEventListener('click', () => {
+          if (state.shoppingList.length === 0) return;
+          if (confirm('Einkaufsliste wirklich komplett leeren?')) {
+            state.shoppingList = [];
+            saveState();
+            renderShoppingList();
+            showToast('🗑️ Einkaufsliste geleert');
+          }
+        });
+
+        document.getElementById('copyShoppingBtn').addEventListener('click', async () => {
+          const openItems = state.shoppingList.filter(i => !i.checked);
+          if (openItems.length === 0) {
+            showToast('Keine offenen Einträge zum Kopieren');
+            return;
+          }
+          const text = '🛒 Einkaufsliste (Tati’s Koch App):\n' + openItems.map(i => `• ${i.label}`).join('\n');
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast('📋 Einkaufsliste in Zwischenablage kopiert');
+          } catch (err) {
+            prompt('Kopiere deine Einkaufsliste:', text);
+          }
+        });
+
+        document.getElementById('ckSearchInput').addEventListener('input', renderChefkochRecipes);
+        document.getElementById('ckSearchClear').addEventListener('click', () => {
+          document.getElementById('ckSearchInput').value = '';
+          renderChefkochRecipes();
+        });
+        document.getElementById('ckCategoryFilter').addEventListener('change', renderChefkochRecipes);
+
+        document.getElementById('ckRecipeGrid').addEventListener('click', (e) => {
+          const openId = e.target.closest('[data-open-ck]')?.dataset.openCk;
+          if (openId) {
+            const rec = CHEFKOCH_RECIPES.find(r => r.id === openId);
+            if (rec) openDetailModal(rec, false);
+            return;
+          }
+          const adoptId = e.target.closest('[data-adopt-ck]')?.dataset.adoptCk;
+          if (adoptId) {
+            adoptChefkochRecipe(adoptId);
+            return;
+          }
+          const shopId = e.target.closest('[data-shop-ck]')?.dataset.shopCk;
+          if (shopId) {
+            const rec = CHEFKOCH_RECIPES.find(r => r.id === shopId);
+            if (rec) addIngredientsToShoppingList(rec.ingredients, rec.title, rec.portions, rec.portions);
+          }
+        });
+
+        ['detailModal', 'editorModal', 'backupModal'].forEach(id => {
+          document.getElementById(id).addEventListener('click', (e) => {
+            if (e.target.id === id) closeModal(id);
+          });
+        });
+
+        const updateNetworkStatus = () => {
+          const el = document.getElementById('offlineBadge');
+          el.textContent = navigator.onLine
+            ? 'Offline-bereit & lokal gespeichert'
+            : '⚡ Offline-Modus aktiv (lokale Daten)';
+        };
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+        updateNetworkStatus();
+      }
+
+      /* =========================================================================
+         13. PWA MANIFEST & SERVICE WORKER REGISTRIERUNG
+         ========================================================================= */
+      function setupPWA() {
+        const isLight = state.theme === 'light';
+        const manifestObj = {
+          name: "Tati’s Koch App",
+          short_name: "Tati’s Küche",
+          start_url: "./",
+          display: "standalone",
+          background_color: isLight ? "#f5f1e6" : "#070708",
+          theme_color: isLight ? "#f5f1e6" : "#070708",
+          lang: "de",
+          icons: [
+            {
+              src: "./icon-dark-512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "any maskable"
+            },
+            {
+              src: "./icon-light-512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "any"
+            }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js')
+            .then(reg => {
+              reg.addEventListener('updatefound', () => {
+                const newWorker = reg.installing;
+                if (newWorker) {
+                  newWorker.addEventListener('statechange', () => {
+                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                      showToast('✨ Neue App-Version verfügbar – kurz neu laden');
+                    }
+                  });
+                }
+              });
+            })
+            .catch(err => console.warn('SW-Registrierung übersprungen:', err));
+        }
+      }
+
+      loadState();
+      applyTheme(state.theme);
+      initCustomSelects();
+      bindEvents();
+      updateNavBadge();
+      renderMyRecipes();
+      renderShoppingList();
+      renderChefkochRecipes();
+      renderTOC();
+      setupPWA();
+    })();
+  </script>
+</body>
+</html>
