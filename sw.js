@@ -1,5 +1,5 @@
 /* Service Worker für Tati’s Koch App */
-const CACHE_NAME = 'tatis-koch-app-cache-v1.5.1';
+const CACHE_NAME = 'tatis-koch-app-cache-v1.5.2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
