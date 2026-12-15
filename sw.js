@@ -1,12 +1,14 @@
 /* Service Worker für Tati’s Koch App */
-const CACHE_NAME = 'tatis-koch-app-cache-v1.2.0';
+const CACHE_NAME = 'tatis-koch-app-cache-v1.4.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './apple-touch-icon-dark.png',
   './apple-touch-icon-light.png',
   './icon-dark-512.png',
-  './icon-light-512.png'
+  './icon-light-512.png',
+  './banner-dark-169.png',
+  './banner-light-169.png'
 ];
 
 self.addEventListener('install', (event) => {
